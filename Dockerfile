@@ -6,10 +6,12 @@ RUN mvn clean package -DskipTests
 
 FROM amazoncorretto:21-alpine
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+
+RUN apk update && apk upgrade && apk add --no-cache bash && \
+    rm -rf /var/cache/apk/* /tmp/* /var/tmp/*
+
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
-
-RUN apk update && apk upgrade && apk add --no-cache bash && rm -rf /var/cache/apk/*
 
 USER appuser
 ENTRYPOINT ["java", "-jar", "app.jar"]
